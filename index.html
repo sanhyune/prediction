@@ -616,5 +616,72 @@ toast("초기화했습니다.");
 
 render();
 </script>
+
+<script type="module">
+import { createClient } from
+  "https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm";
+
+const SUPABASE_URL = "https://mqpkuibnqsejakqevjfg.supabase.co";
+const SUPABASE_KEY = "여기에 기존 공개 Publishable Key";
+
+const supabase = createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+async function connectAccount() {
+  // 익명 계정 생성 또는 기존 세션 복원
+  let { data: { session }, error } =
+    await supabase.auth.getSession();
+
+  if (error) throw error;
+
+  if (!session) {
+    const result = await supabase.auth.signInAnonymously();
+    if (result.error) throw result.error;
+    session = result.data.session;
+  }
+
+  const user = session.user;
+
+  // 내 프로필 가져오기
+  const { data: profile, error: profileError } =
+    await supabase
+      .from("profiles")
+      .select("id, nickname")
+      .eq("id", user.id)
+      .single();
+
+  if (profileError) throw profileError;
+
+  return profile;
+}
+
+async function saveNickname(nickname) {
+  const { data: { user } } =
+    await supabase.auth.getUser();
+
+  if (!user) throw new Error("계정 연결이 필요합니다.");
+
+  const { error } = await supabase
+    .from("profiles")
+    .update({ nickname })
+    .eq("id", user.id);
+
+  if (error) throw error;
+
+  return true;
+}
+
+connectAccount()
+  .then(profile => {
+    console.log("Supabase 연결 성공!");
+    console.log("내 닉네임:", profile.nickname);
+  })
+  .catch(error => {
+    console.error("연결 오류:", error.message);
+  });
+</script>
+
 </body>
 </html>
