@@ -629,6 +629,95 @@ const supabase = createClient(
   SUPABASE_ANON_KEY
 );
 
+
+// 닉네임 변경 UI
+const nicknameBox = document.createElement("div");
+nicknameBox.style.cssText = `
+  max-width:400px;
+  margin:20px auto;
+  padding:20px;
+  background:#20232b;
+  border-radius:12px;
+  color:white;
+  text-align:center;
+`;
+
+const nicknameTitle = document.createElement("h3");
+nicknameTitle.textContent = "6GN BRAWL 닉네임 설정";
+
+const nicknameInput = document.createElement("input");
+nicknameInput.value = "산현";
+nicknameInput.maxLength = 18;
+nicknameInput.placeholder = "새 닉네임";
+nicknameInput.style.cssText = `
+  padding:12px;
+  width:90%;
+  margin:10px 0;
+  border-radius:8px;
+  border:1px solid #555;
+`;
+
+const nicknameButton = document.createElement("button");
+nicknameButton.textContent = "닉네임 저장";
+nicknameButton.style.cssText = `
+  padding:12px 24px;
+  border:0;
+  border-radius:8px;
+  cursor:pointer;
+`;
+
+const nicknameMessage = document.createElement("p");
+
+nicknameButton.onclick = async () => {
+  const nickname = nicknameInput.value.trim();
+
+  if (!nickname || nickname.length > 18) {
+    nicknameMessage.textContent = "닉네임은 1~18자로 입력해 주세요.";
+    return;
+  }
+
+  nicknameButton.disabled = true;
+  nicknameMessage.textContent = "저장 중...";
+
+  try {
+    const { data: userData, error: userError } =
+      await supabase.auth.getUser();
+
+    if (userError || !userData.user) {
+      throw new Error("로그인 정보를 확인할 수 없습니다.");
+    }
+
+    const { data, error } = await supabase
+      .from("profiles")
+      .update({ nickname })
+      .eq("id", userData.user.id)
+      .select("nickname")
+      .maybeSingle();
+
+    if (error) throw error;
+    if (!data) throw new Error("프로필을 찾을 수 없습니다.");
+
+    nicknameMessage.textContent =
+      "저장 성공! 현재 닉네임: " + data.nickname;
+
+  } catch (error) {
+    nicknameMessage.textContent =
+      "저장 실패: " + error.message;
+  } finally {
+    nicknameButton.disabled = false;
+  }
+};
+
+nicknameBox.append(
+  nicknameTitle,
+  nicknameInput,
+  nicknameButton,
+  nicknameMessage
+);
+
+document.body.appendChild(nicknameBox);
+
+
 async function connectAccount() {
   // 익명 계정 생성 또는 기존 세션 복원
   let { data: { session }, error } =
