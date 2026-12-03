@@ -149,10 +149,10 @@ button{font:inherit;cursor:pointer;border:0}
 <section id="profile" class="section">
 <div class="panel">
 <h2>👤 내 기록</h2>
-<p class="muted" style="font-size:13px">로그인이나 회원가입은 필요 없어요. 닉네임은 리더보드에 표시할 이름입니다.</p>
-<label class="muted" for="nickname">표시할 닉네임</label>
-<input class="field" id="nickname" maxlength="18" placeholder="닉네임 입력">
-<button class="submit" id="saveName">저장하기</button>
+<div class="muted" style="margin:14px 0">
+  6GN BRAWL 닉네임:
+  <strong id="profileNickname">불러오는 중...</strong>
+</div>
 
 <div class="stats">
 <div class="stat"><b id="myPoints">0</b><span>포인트</span></div>
@@ -370,7 +370,6 @@ rows||'<div class="empty">아직 순위가 없습니다. 첫 예측을 해보세
 function renderProfile(){
 let u=me();
 
-document.getElementById("nickname").value=data.name;
 document.getElementById("myPoints").textContent=u.points;
 document.getElementById("myCorrect").textContent=u.correct;
 document.getElementById("myPicks").textContent=u.picks;
@@ -543,36 +542,6 @@ showTab("predictions");
 toast("로그아웃했습니다.");
 };
 
-document.getElementById("saveName").onclick=()=>{
-let n=document.getElementById("nickname").value.trim();
-
-if(!n)return toast("닉네임을 입력하세요.");
-if(n!==data.name&&data.users[n])return toast("이미 사용 중인 닉네임입니다.");
-
-let old=data.name;
-
-data.users[n]=data.users[old]||{points:0,correct:0,picks:0};
-
-if(old!==n)delete data.users[old];
-
-Object.keys(data.picks).forEach(k=>{
-if(k.startsWith(old+"_")){
-data.picks[n+k.slice(old.length)]=data.picks[k];
-delete data.picks[k];
-
-if(data.submitted[k]){
-data.submitted[n+k.slice(old.length)]=true;
-delete data.submitted[k];
-}
-}
-});
-
-data.name=n;
-
-save();
-render();
-toast("닉네임을 저장했어요.");
-};
 
 document.getElementById("addMatch").onclick=()=>{
 let a=document.getElementById("newA").value.trim();
@@ -764,10 +733,15 @@ async function saveNickname(nickname) {
 
 connectAccount()
   .then(profile => {
+    document.getElementById("profileNickname").textContent =
+      profile.nickname;
+
     console.log("Supabase 연결 성공!");
-    console.log("내 닉네임:", profile.nickname);
   })
   .catch(error => {
+    document.getElementById("profileNickname").textContent =
+      "닉네임을 불러오지 못했습니다.";
+
     console.error("연결 오류:", error.message);
   });
 </script>
