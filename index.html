@@ -1,1349 +1,620 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>승부의 신 (Pick'ems) — 이스포츠 승부예측 & 순위표</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg-base: #090c10;
-      --bg-surface: #11161e;
-      --bg-surface-elevated: #171e29;
-      --bg-card-hover: #1d2634;
-      --gold-primary: #c8aa6e;
-      --gold-bright: #f0e6d2;
-      --gold-dim: rgba(200, 170, 110, 0.16);
-      --cyan-accent: #0ac8b9;
-      --cyan-dim: rgba(10, 200, 185, 0.14);
-      --red-accent: #e84057;
-      --text-primary: #f0e6d2;
-      --text-secondary: #a09b8c;
-      --text-muted: #5b626e;
-      --border-subtle: #1e2530;
-      --border-gold: rgba(200, 170, 110, 0.45);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
-    }
-
-    body {
-      background-color: var(--bg-base);
-      color: var(--text-primary);
-      line-height: 1.5;
-      padding-bottom: 80px;
-      background-image: radial-gradient(circle at 50% 0%, #152033 0%, var(--bg-base) 55%);
-    }
-
-    /* GNB 상단 네비게이션 */
-    header {
-      background: rgba(9, 12, 16, 0.92);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border-subtle);
-      position: sticky;
-      top: 0;
-      z-index: 100;
-    }
-
-    .gnb {
-      max-width: 1240px;
-      margin: 0 auto;
-      padding: 0 24px;
-      height: 64px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .brand-emblem {
-      width: 32px;
-      height: 32px;
-      border: 1.5px solid var(--gold-primary);
-      transform: rotate(45deg);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: linear-gradient(135deg, rgba(200,170,110,0.25), transparent);
-    }
-
-    .brand-emblem span {
-      transform: rotate(-45deg);
-      font-weight: 900;
-      font-size: 0.78rem;
-      color: var(--gold-primary);
-    }
-
-    .brand-title {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .brand-title strong {
-      font-size: 1.05rem;
-      letter-spacing: 0.04em;
-      color: #fff;
-      font-weight: 900;
-    }
-
-    .brand-title small {
-      font-size: 0.7rem;
-      color: var(--gold-primary);
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-    }
-
-    .gnb-actions {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .nav-tabs {
-      display: flex;
-      height: 64px;
-      gap: 4px;
-    }
-
-    .nav-tab {
-      background: transparent;
-      border: none;
-      border-bottom: 2px solid transparent;
-      color: var(--text-secondary);
-      padding: 0 16px;
-      font-size: 0.9rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.2s;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .nav-tab:hover {
-      color: #fff;
-    }
-
-    .nav-tab.active {
-      color: var(--gold-bright);
-      border-bottom-color: var(--cyan-accent);
-    }
-
-    .player-selector {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--bg-surface-elevated);
-      border: 1px solid var(--border-subtle);
-      padding: 5px 10px;
-      border-radius: 4px;
-    }
-
-    .player-selector span {
-      font-size: 0.78rem;
-      color: var(--text-secondary);
-    }
-
-    select, input {
-      background: #0b0f15;
-      border: 1px solid #283242;
-      color: #fff;
-      padding: 6px 10px;
-      border-radius: 4px;
-      font-size: 0.85rem;
-      outline: none;
-    }
-
-    select:focus, input:focus {
-      border-color: var(--gold-primary);
-    }
-
-    .btn {
-      padding: 7px 14px;
-      border-radius: 3px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      cursor: pointer;
-      border: 1px solid transparent;
-      transition: all 0.15s ease;
-      letter-spacing: 0.02em;
-    }
-
-    .btn:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
-
-    .btn-gold {
-      background: linear-gradient(180deg, #d4b77a 0%, #a8894c 100%);
-      color: #090c10;
-      border-color: #f0e6d2;
-    }
-
-    .btn-gold:hover:not(:disabled) {
-      filter: brightness(1.1);
-    }
-
-    .btn-outline {
-      background: rgba(255, 255, 255, 0.04);
-      border-color: #2c3545;
-      color: var(--text-primary);
-    }
-
-    .btn-outline:hover:not(:disabled) {
-      border-color: var(--gold-primary);
-      color: #fff;
-    }
-
-    .btn-cyan {
-      background: var(--cyan-dim);
-      border-color: var(--cyan-accent);
-      color: var(--cyan-accent);
-    }
-
-    .btn-red {
-      background: rgba(232, 64, 87, 0.14);
-      border-color: var(--red-accent);
-      color: var(--red-accent);
-    }
-
-    /* 히어로 헤더 배너 */
-    .hero-banner {
-      border-bottom: 1px solid var(--border-subtle);
-      background: linear-gradient(90deg, rgba(10, 200, 185, 0.06) 0%, rgba(200, 170, 110, 0.08) 50%, rgba(9, 12, 16, 0) 100%);
-    }
-
-    .hero-inner {
-      max-width: 1240px;
-      margin: 0 auto;
-      padding: 28px 24px 24px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 20px;
-    }
-
-    .hero-eyebrow {
-      font-size: 0.75rem;
-      font-weight: 700;
-      color: var(--cyan-accent);
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      margin-bottom: 6px;
-    }
-
-    .hero-title {
-      font-size: 1.85rem;
-      font-weight: 900;
-      color: #fff;
-      letter-spacing: -0.02em;
-    }
-
-    .hero-sub {
-      font-size: 0.88rem;
-      color: var(--text-secondary);
-      margin-top: 4px;
-    }
-
-    .hero-stats {
-      display: flex;
-      gap: 12px;
-    }
-
-    .stat-box {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-top: 2px solid var(--gold-primary);
-      padding: 12px 18px;
-      min-width: 120px;
-    }
-
-    .stat-box label {
-      display: block;
-      font-size: 0.72rem;
-      color: var(--text-secondary);
-      margin-bottom: 2px;
-    }
-
-    .stat-box strong {
-      font-size: 1.25rem;
-      font-weight: 900;
-      color: var(--gold-bright);
-    }
-
-    /* 스테이지 필터 바 */
-    .stage-bar {
-      background: var(--bg-surface);
-      border-bottom: 1px solid var(--border-subtle);
-    }
-
-    .stage-inner {
-      max-width: 1240px;
-      margin: 0 auto;
-      padding: 0 24px;
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-    }
-
-    .stage-pill {
-      padding: 13px 18px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: var(--text-secondary);
-      background: transparent;
-      border: none;
-      border-bottom: 2px solid transparent;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .stage-pill.active {
-      color: #fff;
-      border-bottom-color: var(--gold-primary);
-    }
-
-    /* 페이지 레이아웃 */
-    .page {
-      display: none;
-      max-width: 1240px;
-      margin: 28px auto 0;
-      padding: 0 24px;
-    }
-
-    .page.active {
-      display: block;
-    }
-
-    .pickems-layout {
-      display: grid;
-      grid-template-columns: 1.75fr 1fr;
-      gap: 28px;
-      align-items: start;
-    }
-
-    @media (max-width: 920px) {
-      .pickems-layout {
-        grid-template-columns: 1fr;
-      }
-      .gnb {
-        height: auto;
-        padding: 12px 16px;
-        flex-wrap: wrap;
-      }
-      .nav-tabs {
-        height: 40px;
-      }
-    }
-
-    .section-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border-subtle);
-    }
-
-    .section-header h2 {
-      font-size: 1.05rem;
-      font-weight: 800;
-      color: #fff;
-      letter-spacing: -0.01em;
-    }
-
-    .section-header span {
-      font-size: 0.8rem;
-      color: var(--text-secondary);
-    }
-
-    /* LoL Esports 스타일 매치 카드 */
-    .match-list {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .match-card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: 4px;
-      overflow: hidden;
-      transition: border-color 0.2s;
-    }
-
-    .match-card:hover {
-      border-color: #2e3849;
-    }
-
-    .match-top {
-      background: rgba(255, 255, 255, 0.02);
-      padding: 9px 16px;
-      border-bottom: 1px solid var(--border-subtle);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.78rem;
-    }
-
-    .match-round {
-      font-weight: 700;
-      color: var(--text-secondary);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .match-pts-tag {
-      color: var(--gold-primary);
-      font-weight: 700;
-    }
-
-    .status-chip {
-      padding: 2px 8px;
-      border-radius: 2px;
-      font-size: 0.72rem;
-      font-weight: 700;
-    }
-
-    .chip-open {
-      background: var(--cyan-dim);
-      color: var(--cyan-accent);
-      border: 1px solid rgba(10, 200, 185, 0.3);
-    }
-
-    .chip-finished {
-      background: rgba(255, 255, 255, 0.06);
-      color: var(--text-secondary);
-      border: 1px solid #2b3340;
-    }
-
-    .match-body {
-      padding: 16px;
-      display: grid;
-      grid-template-columns: 1fr 56px 1fr;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .team-slot {
-      background: var(--bg-surface-elevated);
-      border: 1px solid #232b38;
-      border-radius: 4px;
-      padding: 14px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      cursor: pointer;
-      color: var(--text-primary);
-      position: relative;
-      transition: all 0.16s ease;
-      text-align: left;
-    }
-
-    .team-slot.right {
-      flex-direction: row-reverse;
-      text-align: right;
-    }
-
-    .team-slot:hover:not(:disabled) {
-      background: var(--bg-card-hover);
-      border-color: #3d4b63;
-    }
-
-    .team-slot:disabled {
-      cursor: default;
-    }
-
-    .team-slot.picked {
-      border-color: var(--cyan-accent);
-      background: linear-gradient(135deg, rgba(10, 200, 185, 0.14) 0%, var(--bg-surface-elevated) 100%);
-      box-shadow: inset 0 0 0 1px rgba(10, 200, 185, 0.35);
-    }
-
-    .team-slot.winner {
-      border-color: var(--gold-primary);
-      background: linear-gradient(135deg, rgba(200, 170, 110, 0.18) 0%, var(--bg-surface-elevated) 100%);
-    }
-
-    .team-info {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .team-slot.right .team-info {
-      flex-direction: row-reverse;
-    }
-
-    .team-crest {
-      width: 40px;
-      height: 40px;
-      border-radius: 4px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 900;
-      font-size: 0.82rem;
-      color: #fff;
-      flex-shrink: 0;
-      letter-spacing: 0.03em;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
-    }
-
-    .team-texts {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .team-code {
-      font-size: 1rem;
-      font-weight: 900;
-      color: #fff;
-      line-height: 1.2;
-    }
-
-    .team-full {
-      font-size: 0.76rem;
-      color: var(--text-secondary);
-    }
-
-    .pick-indicator {
-      font-size: 0.72rem;
-      font-weight: 800;
-      padding: 3px 7px;
-      border-radius: 2px;
-      background: var(--cyan-accent);
-      color: #061316;
-      white-space: nowrap;
-    }
-
-    .win-indicator {
-      font-size: 0.72rem;
-      font-weight: 800;
-      padding: 3px 7px;
-      border-radius: 2px;
-      background: var(--gold-primary);
-      color: #090c10;
-      white-space: nowrap;
-    }
-
-    .vs-center {
-      text-align: center;
-      font-size: 0.8rem;
-      font-weight: 900;
-      color: var(--text-muted);
-      letter-spacing: 0.08em;
-    }
-
-    .match-bottom {
-      padding: 9px 16px;
-      background: rgba(0, 0, 0, 0.22);
-      border-top: 1px solid var(--border-subtle);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.78rem;
-      color: var(--text-secondary);
-    }
-
-    /* 순위표 (리더보드) */
-    .leaderboard-panel {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-top: 2px solid var(--gold-primary);
-      border-radius: 4px;
-      padding: 18px;
-      position: sticky;
-      top: 84px;
-    }
-
-    .lb-table-head {
-      display: grid;
-      grid-template-columns: 42px 1fr 78px;
-      font-size: 0.72rem;
-      color: var(--text-muted);
-      padding: 0 10px 8px;
-      border-bottom: 1px solid var(--border-subtle);
-      font-weight: 700;
-    }
-
-    .lb-row {
-      display: grid;
-      grid-template-columns: 42px 1fr 78px;
-      align-items: center;
-      padding: 11px 10px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
-      font-size: 0.88rem;
-    }
-
-    .lb-row.me {
-      background: linear-gradient(90deg, rgba(10, 200, 185, 0.12), rgba(200, 170, 110, 0.08));
-      border-left: 2px solid var(--cyan-accent);
-    }
-
-    .rank-num {
-      font-weight: 900;
-      font-size: 0.9rem;
-      color: var(--text-secondary);
-    }
-
-    .rank-1 { color: #ffd166; }
-    .rank-2 { color: #d8dee9; }
-    .rank-3 { color: #d08770; }
-
-    .lb-user {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .lb-user strong {
-      color: #fff;
-      font-weight: 700;
-    }
-
-    .lb-user small {
-      font-size: 0.73rem;
-      color: var(--text-secondary);
-    }
-
-    .lb-score {
-      text-align: right;
-      font-weight: 900;
-      color: var(--gold-bright);
-    }
-
-    /* 관리자 페이지 */
-    .admin-banner {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-gold);
-      border-radius: 4px;
-      padding: 20px;
-      margin-bottom: 20px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-    }
-
-    .admin-card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: 4px;
-      padding: 20px;
-      margin-bottom: 16px;
-    }
-
-    .admin-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
-      gap: 12px;
-      margin-top: 14px;
-    }
-
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .field label {
-      font-size: 0.74rem;
-      color: var(--text-secondary);
-      font-weight: 700;
-    }
-
-    .admin-toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 16px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border-subtle);
-    }
-
-    /* 관리자 인증 모달 */
-    .modal-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(4, 6, 10, 0.82);
-      backdrop-filter: blur(4px);
-      z-index: 200;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    .modal-overlay.open {
-      display: flex;
-    }
-
-    .modal-dialog {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-gold);
-      border-radius: 4px;
-      padding: 24px;
-      width: 100%;
-      max-width: 380px;
-    }
-
-    .modal-dialog h3 {
-      font-size: 1.1rem;
-      color: var(--gold-bright);
-      margin-bottom: 8px;
-    }
-
-    .modal-dialog p {
-      font-size: 0.84rem;
-      color: var(--text-secondary);
-      margin-bottom: 16px;
-    }
-
-    .error-msg {
-      color: var(--red-accent);
-      font-size: 0.8rem;
-      min-height: 20px;
-      margin-top: 8px;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>6GN BRAWL — 브롤스타즈 승부예측</title>
+<style>
+:root{--bg:#090d18;--panel:#121a2b;--panel2:#19243a;--line:#293650;--text:#f4f7ff;--muted:#9ba9c2;--yellow:#ffd447;--blue:#54a8ff;--green:#54d69a;--red:#ff6c7c}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% -15%,#25365c 0,transparent 48%),var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Noto Sans KR",sans-serif}
+header{position:sticky;top:0;z-index:5;background:#0b1120eF;backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav{max-width:1120px;margin:auto;padding:16px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.logo{font-weight:1000;letter-spacing:1.5px;font-size:21px}
+.logo span{color:var(--yellow)}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;border:0}
+.navbtn,.secondary{background:transparent;color:var(--muted);padding:10px 13px;border-radius:10px;font-weight:800}
+.navbtn.active,.navbtn:hover{background:var(--panel2);color:var(--text)}
+.wrap{max-width:1120px;margin:auto;padding:30px 22px 70px}
+.hero{padding:28px 0 24px;display:flex;justify-content:space-between;align-items:end;gap:20px}
+.eyebrow{color:var(--yellow);font-size:12px;font-weight:900;letter-spacing:2px}
+.hero h1{font-size:clamp(30px,5vw,50px);line-height:1.08;margin:10px 0}
+.hero p{color:var(--muted);margin:0}
+.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid #5b4b1d;background:#2a2413;color:var(--yellow);padding:8px 12px;border-radius:99px;font-size:12px;font-weight:900}
+.layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(260px,.8fr);gap:18px}
+.panel{background:linear-gradient(160deg,#172238,#101827);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 12px 32px #0002}
+.panelhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.panel h2{font-size:18px;margin:0}
+.muted{color:var(--muted)}
+.match{padding:18px 0;border-top:1px solid var(--line)}
+.match:first-of-type{border-top:0}
+.matchtop{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:14px}
+.tag{font-size:11px;font-weight:900;color:var(--green);background:#153126;padding:6px 9px;border-radius:7px}
+.tag.done{color:#b9c4d8;background:#263247}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.team{border:1px solid var(--line);background:#0e1728;color:var(--text);border-radius:13px;padding:15px 12px;min-height:88px;text-align:center;transition:.15s}
+.team:hover{border-color:#7186aa;transform:translateY(-1px)}
+.team.selected{border:2px solid var(--yellow);background:#302916}
+.team strong{display:block;font-size:16px;margin:7px 0 3px}
+.team small{color:var(--muted)}
+.team .em{font-size:23px}
+.matchfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:13px}
+.submit{background:var(--yellow);color:#19160a;font-weight:1000;padding:11px 16px;border-radius:10px}
+.submit:disabled{opacity:.4;cursor:not-allowed}
+.leaderrow{display:grid;grid-template-columns:32px 1fr auto;gap:9px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.rank{font-weight:1000;color:var(--yellow)}
+.avatar{width:30px;height:30px;border-radius:9px;background:#263b5b;display:grid;place-items:center;font-weight:900}
+.score{font-weight:900}
+.you{color:var(--blue);font-size:11px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+.stat{background:#0e1728;border:1px solid var(--line);border-radius:12px;padding:13px}
+.stat b{font-size:21px;display:block}
+.stat span{color:var(--muted);font-size:11px}
+.section{display:none}
+.section.active{display:block}
+.field{width:100%;background:#0b1424;border:1px solid var(--line);color:var(--text);padding:11px;border-radius:9px;margin:6px 0 12px;font:inherit}
+.admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.adminmatch{border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}
+.smallbtn{padding:8px 11px;border-radius:8px;background:var(--panel2);color:var(--text);font-weight:800;margin:3px}
+.smallbtn.warn{background:#42212b;color:#ffb1bb}
+.smallbtn.good{background:#173c30;color:#9cf0c3}
+.notice{border:1px solid #695820;background:#292312;color:#f6dc86;padding:12px 14px;border-radius:11px;font-size:12px;line-height:1.5;margin:14px 0}
+.empty{color:var(--muted);text-align:center;padding:26px 8px}
+.modalbg{position:fixed;inset:0;background:#000a;display:none;place-items:center;z-index:10;padding:20px}
+.modalbg.show{display:grid}
+.modal{max-width:380px;width:100%;background:#151f32;border:1px solid var(--line);border-radius:18px;padding:22px}
+.modal h2{margin-top:0}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#f4f7ff;color:#101827;padding:12px 17px;border-radius:10px;font-weight:800;display:none;z-index:20}
+.foot{text-align:center;color:#687891;font-size:11px;margin-top:28px}
+@media(max-width:780px){
+.layout{grid-template-columns:1fr}
+.hero{align-items:start;flex-direction:column}
+.admin-grid{grid-template-columns:1fr}
+.wrap{padding:20px 14px 50px}
+.nav{padding:13px 14px}
+.logo{font-size:17px}
+}
+</style>
 </head>
 <body>
 
-  <!-- 상단 네비게이션 -->
-  <header>
-    <div class="gnb">
-      <div class="brand">
-        <div class="brand-emblem"><span>PK</span></div>
-        <div class="brand-title">
-          <strong>승부의 신 (PICK'EMS)</strong>
-          <small>ESPORTS PREDICTION HUB</small>
-        </div>
-      </div>
-
-      <div class="nav-tabs">
-        <button class="nav-tab active" id="navPickems" onclick="goPage('pickems')">승부예측</button>
-        <button class="nav-tab" id="navAdmin" onclick="openAdminModal()">🔒 관리자 페이지</button>
-      </div>
-
-      <div class="gnb-actions">
-        <div class="player-selector">
-          <span>참가자</span>
-          <select id="userSelect"></select>
-          <button class="btn btn-outline" onclick="addPlayer()">+ 참가자 추가</button>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <!-- 이벤트 히어로 영역 -->
-  <section class="hero-banner">
-    <div class="hero-inner">
-      <div>
-        <div class="hero-eyebrow">2026 CHAMPIONSHIP SERIES</div>
-        <h1 class="hero-title" id="eventTitleDisplay">토너먼트 승부예측 &amp; 순위표</h1>
-        <p class="hero-sub">경기 시작 전 승리 팀을 예측하고 포인트를 획득해 리더보드 1위에 도전하세요.</p>
-      </div>
-      <div class="hero-stats">
-        <div class="stat-box">
-          <label>내 보유 포인트</label>
-          <strong id="heroMyPoints">0 PTS</strong>
-        </div>
-        <div class="stat-box">
-          <label>현재 순위</label>
-          <strong id="heroMyRank">-위</strong>
-        </div>
-        <div class="stat-box">
-          <label>적중률</label>
-          <strong id="heroAccuracy">0%</strong>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 스테이지 탭 -->
-  <div class="stage-bar">
-    <div class="stage-inner" id="stageTabs">
-      <button class="stage-pill active" onclick="filterStage('ALL', this)">전체 경기</button>
-      <button class="stage-pill" onclick="filterStage('8강', this)">8강 토너먼트</button>
-      <button class="stage-pill" onclick="filterStage('4강', this)">4강 준결승</button>
-      <button class="stage-pill" onclick="filterStage('결승', this)">파이널 결승</button>
-    </div>
-  </div>
-
-  <!-- 페이지 1: 승부예측 & 순위표 -->
-  <main id="page-pickems" class="page active">
-    <div class="pickems-layout">
-      <section>
-        <div class="section-header">
-          <h2>매치업 승부예측</h2>
-          <span id="matchCountLabel">총 0경기</span>
-        </div>
-        <div class="match-list" id="matchList"></div>
-      </section>
-
-      <aside>
-        <div class="leaderboard-panel">
-          <div class="section-header" style="margin-bottom: 10px;">
-            <h2>🏆 실시간 순위표</h2>
-            <span>포인트 기준</span>
-          </div>
-          <div class="lb-table-head">
-            <span>순위</span>
-            <span>소환사 / 참가자</span>
-            <span style="text-align:right;">포인트</span>
-          </div>
-          <div id="leaderboardList"></div>
-        </div>
-      </aside>
-    </div>
-  </main>
-
-  <!-- 페이지 2: 관리자 설정 페이지 -->
-  <section id="page-admin" class="page">
-    <div class="admin-banner">
-      <div>
-        <h2 style="font-size:1.15rem; color:var(--gold-bright);">🛠️ 관리자 대시보드</h2>
-        <p style="font-size:0.84rem; color:var(--text-secondary); margin-top:4px;">
-          팀 이름, 약자 태그, 팀 컬러, 배점, 마감 시간, 경기 결과 확정 및 대회 제목을 수정할 수 있습니다.
-        </p>
-      </div>
-      <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-        <input type="text" id="newAdminCode" placeholder="새 관리자 코드" style="width:140px;" />
-        <button class="btn btn-gold" onclick="changeAdminCode()">코드 변경</button>
-        <button class="btn btn-red" onclick="lockAdmin()">관리자 잠금</button>
-      </div>
-    </div>
-
-    <!-- 대회 타이틀 변경 -->
-    <div class="admin-card">
-      <h3 style="font-size:0.95rem; color:var(--gold-primary);">대회 타이틀 설정</h3>
-      <div style="display:flex; gap:10px; margin-top:10px; flex-wrap:wrap;">
-        <input type="text" id="editEventTitle" style="flex:1; min-width:240px;" />
-        <button class="btn btn-gold" onclick="saveEventTitle()">타이틀 저장</button>
-      </div>
-    </div>
-
-    <!-- 새 경기 추가 -->
-    <div class="admin-card">
-      <h3 style="font-size:0.95rem; color:var(--cyan-accent);">+ 새 매치업 추가</h3>
-      <div class="admin-grid">
-        <div class="field">
-          <label>스테이지 / 라운드</label>
-          <input type="text" id="newRound" placeholder="예: 결승전 (Bo5)" />
-        </div>
-        <div class="field">
-          <label>블루 팀 이름</label>
-          <input type="text" id="newTeamA" placeholder="예: T1" />
-        </div>
-        <div class="field">
-          <label>블루 팀 태그 (약자)</label>
-          <input type="text" id="newTagA" maxlength="5" placeholder="예: T1" />
-        </div>
-        <div class="field">
-          <label>레드 팀 이름</label>
-          <input type="text" id="newTeamB" placeholder="예: Gen.G" />
-        </div>
-        <div class="field">
-          <label>레드 팀 태그 (약자)</label>
-          <input type="text" id="newTagB" maxlength="5" placeholder="예: GEN" />
-        </div>
-        <div class="field">
-          <label>예측 성공 배점</label>
-          <input type="number" id="newPoints" value="150" min="10" step="10" />
-        </div>
-        <div class="field">
-          <label>마감까지 남은 시간(분)</label>
-          <input type="number" id="newLockMins" value="60" min="1" />
-        </div>
-      </div>
-      <div class="admin-toolbar">
-        <button class="btn btn-gold" onclick="addNewMatch()">매치 생성하기</button>
-        <button class="btn btn-red" onclick="resetEverything()">전체 데이터 초기화</button>
-      </div>
-    </div>
-
-    <!-- 기존 경기 수정 목록 -->
-    <div id="adminMatchEditorList"></div>
-  </section>
-
-  <!-- 관리자 코드 입력 모달 -->
-  <div class="modal-overlay" id="adminModal">
-    <div class="modal-dialog">
-      <h3>관리자 인증</h3>
-      <p>관리자 페이지에 접근하려면 관리자 코드를 입력하세요.<br>(기본 코드: <strong>BRAWL2026</strong>)</p>
-      <input type="password" id="adminCodeField" placeholder="관리자 코드 입력" style="width:100%;" onkeydown="if(event.key==='Enter') checkAdminCode()" />
-      <div class="error-msg" id="adminErrorMsg"></div>
-      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
-        <button class="btn btn-outline" onclick="closeAdminModal()">취소</button>
-        <button class="btn btn-gold" onclick="checkAdminCode()">확인</button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    const STORAGE_KEY = 'lolesports_pickems_kr_v1';
-
-    const defaultState = {
-      eventTitle: '2026 월드 챔피언십 승부의 신',
-      adminCode: 'BRAWL2026',
-      isAdmin: false,
-      page: 'pickems',
-      stageFilter: 'ALL',
-      currentUser: '나 (플레이어)',
-      users: ['나 (플레이어)', '페이커팬99', '협곡의지배자', '예측장인'],
-      predictions: {
-        '페이커팬99': { m1: 'A', m2: 'A', m3: 'A' },
-        '협곡의지배자': { m1: 'B', m2: 'A', m3: 'B' },
-        '예측장인': { m1: 'A', m2: 'B', m3: 'B' },
-        '나 (플레이어)': {}
-      },
-      matches: [
-        {
-          id: 'm1',
-          round: '8강 1경기 · Bo5',
-          points: 100,
-          locksInMinutes: 45,
-          winner: null,
-          teamA: { name: 'T1', tag: 'T1', color: '#e2012d' },
-          teamB: { name: 'Top Esports', tag: 'TES', color: '#ff5e1a' }
-        },
-        {
-          id: 'm2',
-          round: '8강 2경기 · Bo5',
-          points: 100,
-          locksInMinutes: 130,
-          winner: null,
-          teamA: { name: 'Gen.G', tag: 'GEN', color: '#aa8a00' },
-          teamB: { name: 'FlyQuest', tag: 'FLY', color: '#1b998b' }
-        },
-        {
-          id: 'm3',
-          round: '4강 준결승 · Bo5',
-          points: 200,
-          locksInMinutes: 260,
-          winner: null,
-          teamA: { name: 'Hanwha Life', tag: 'HLE', color: '#f37321' },
-          teamB: { name: 'Bilibili Gaming', tag: 'BLG', color: '#00a1d6' }
-        }
-      ]
-    };
-
-    let state = loadState();
-
-    function loadState() {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (!saved) return structuredClone(defaultState);
-        return { ...structuredClone(defaultState), ...JSON.parse(saved) };
-      } catch {
-        return structuredClone(defaultState);
-      }
-    }
-
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      renderAll();
-    }
-
-    /* 페이지 및 관리자 인증 */
-    function goPage(target) {
-      if (target === 'admin' && !state.isAdmin) {
-        openAdminModal();
-        return;
-      }
-      state.page = target;
-      saveState();
-    }
-
-    function openAdminModal() {
-      if (state.isAdmin) {
-        state.page = 'admin';
-        saveState();
-        return;
-      }
-      document.getElementById('adminErrorMsg').textContent = '';
-      document.getElementById('adminCodeField').value = '';
-      document.getElementById('adminModal').classList.add('open');
-      setTimeout(() => document.getElementById('adminCodeField').focus(), 40);
-    }
-
-    function closeAdminModal() {
-      document.getElementById('adminModal').classList.remove('open');
-    }
-
-    function checkAdminCode() {
-      const val = document.getElementById('adminCodeField').value.trim();
-      if (val === state.adminCode) {
-        state.isAdmin = true;
-        state.page = 'admin';
-        closeAdminModal();
-        saveState();
-      } else {
-        document.getElementById('adminErrorMsg').textContent = '관리자 코드가 일치하지 않습니다.';
-      }
-    }
-
-    function lockAdmin() {
-      state.isAdmin = false;
-      state.page = 'pickems';
-      saveState();
-    }
-
-    function changeAdminCode() {
-      const code = document.getElementById('newAdminCode').value.trim();
-      if (!code) return alert('새 관리자 코드를 입력해주세요.');
-      state.adminCode = code;
-      document.getElementById('newAdminCode').value = '';
-      saveState();
-      alert('관리자 코드가 변경되었습니다.');
-    }
-
-    function saveEventTitle() {
-      const title = document.getElementById('editEventTitle').value.trim();
-      if (!title) return;
-      state.eventTitle = title;
-      saveState();
-      alert('대회 타이틀이 저장되었습니다.');
-    }
-
-    /* 참가자 & 승부예측 */
-    function addPlayer() {
-      const name = prompt('새 참가자 닉네임을 입력하세요:');
-      if (!name || !name.trim()) return;
-      const clean = name.trim();
-      if (!state.users.includes(clean)) {
-        state.users.push(clean);
-        state.predictions[clean] = {};
-      }
-      state.currentUser = clean;
-      saveState();
-    }
-
-    function pickTeam(matchId, side) {
-      const match = state.matches.find(m => m.id === matchId);
-      if (!match || match.winner !== null) return;
-      if (!state.predictions[state.currentUser]) state.predictions[state.currentUser] = {};
-      state.predictions[state.currentUser][matchId] = side;
-      saveState();
-    }
-
-    function filterStage(keyword, btnEl) {
-      state.stageFilter = keyword;
-      document.querySelectorAll('.stage-pill').forEach(el => el.classList.remove('active'));
-      if (btnEl) btnEl.classList.add('active');
-      renderMatches();
-    }
-
-    /* 관리자 매치 제어 */
-    function addNewMatch() {
-      const round = document.getElementById('newRound').value.trim() || '플레이오프 · Bo5';
-      const nameA = document.getElementById('newTeamA').value.trim() || '블루 팀';
-      const tagA = (document.getElementById('newTagA').value.trim() || nameA.slice(0, 3)).toUpperCase();
-      const nameB = document.getElementById('newTeamB').value.trim() || '레드 팀';
-      const tagB = (document.getElementById('newTagB').value.trim() || nameB.slice(0, 3)).toUpperCase();
-      const points = Math.max(10, Number(document.getElementById('newPoints').value) || 100);
-      const locksInMinutes = Math.max(1, Number(document.getElementById('newLockMins').value) || 60);
-
-      state.matches.push({
-        id: 'm_' + Date.now(),
-        round,
-        points,
-        locksInMinutes,
-        winner: null,
-        teamA: { name: nameA, tag: tagA, color: '#0ac8b9' },
-        teamB: { name: nameB, tag: tagB, color: '#e84057' }
-      });
-
-      ['newRound', 'newTeamA', 'newTagA', 'newTeamB', 'newTagB'].forEach(id => {
-        document.getElementById(id).value = '';
-      });
-      saveState();
-    }
-
-    function updateMatch(matchId) {
-      const m = state.matches.find(item => item.id === matchId);
-      if (!m) return;
-      m.round = document.getElementById(`ed_round_${matchId}`).value.trim() || m.round;
-      m.teamA.name = document.getElementById(`ed_nameA_${matchId}`).value.trim() || m.teamA.name;
-      m.teamA.tag = (document.getElementById(`ed_tagA_${matchId}`).value.trim() || m.teamA.tag).toUpperCase();
-      m.teamA.color = document.getElementById(`ed_colA_${matchId}`).value || m.teamA.color;
-
-      m.teamB.name = document.getElementById(`ed_nameB_${matchId}`).value.trim() || m.teamB.name;
-      m.teamB.tag = (document.getElementById(`ed_tagB_${matchId}`).value.trim() || m.teamB.tag).toUpperCase();
-      m.teamB.color = document.getElementById(`ed_colB_${matchId}`).value || m.teamB.color;
-
-      m.points = Math.max(10, Number(document.getElementById(`ed_pts_${matchId}`).value) || m.points);
-      m.locksInMinutes = Math.max(1, Number(document.getElementById(`ed_lock_${matchId}`).value) || m.locksInMinutes);
-
-      saveState();
-      alert(`${m.teamA.name} vs ${m.teamB.name} 정보가 저장되었습니다.`);
-    }
-
-    function setWinner(matchId, side) {
-      const m = state.matches.find(item => item.id === matchId);
-      if (!m) return;
-      m.winner = side;
-      saveState();
-    }
-
-    function removeMatch(matchId) {
-      if (!confirm('이 매치를 삭제할까요?')) return;
-      state.matches = state.matches.filter(m => m.id !== matchId);
-      saveState();
-    }
-
-    function resetEverything() {
-      if (!confirm('모든 경기, 팀 이름, 예측 내역, 관리자 설정을 초기 상태로 되돌릴까요?')) return;
-      localStorage.removeItem(STORAGE_KEY);
-      state = structuredClone(defaultState);
-      saveState();
-    }
-
-    /* 순위 계산 및 렌더링 */
-    function computeStandings() {
-      return state.users.map(user => {
-        const picks = state.predictions[user] || {};
-        let points = 0;
-        let correct = 0;
-        let settled = 0;
-
-        state.matches.forEach(m => {
-          if (m.winner !== null) {
-            settled++;
-            if (picks[m.id] === m.winner) {
-              points += m.points;
-              correct++;
-            }
-          }
-        });
-
-        return { user, points, correct, settled };
-      }).sort((a, b) => b.points - a.points || b.correct - a.correct);
-    }
-
-    function renderNavigation() {
-      const adminActive = state.page === 'admin' && state.isAdmin;
-      document.getElementById('page-pickems').classList.toggle('active', !adminActive);
-      document.getElementById('page-admin').classList.toggle('active', adminActive);
-      document.getElementById('navPickems').classList.toggle('active', !adminActive);
-      document.getElementById('navAdmin').classList.toggle('active', adminActive);
-      document.getElementById('navAdmin').textContent = state.isAdmin ? '🔓 관리자 페이지' : '🔒 관리자 페이지';
-
-      document.getElementById('eventTitleDisplay').textContent = state.eventTitle;
-      const titleInput = document.getElementById('editEventTitle');
-      if (titleInput) titleInput.value = state.eventTitle;
-
-      const select = document.getElementById('userSelect');
-      select.innerHTML = state.users.map(u =>
-        `<option value="${u}" ${u === state.currentUser ? 'selected' : ''}>${u}</option>`
-      ).join('');
-    }
-
-    function renderMatches() {
-      const container = document.getElementById('matchList');
-      const picks = state.predictions[state.currentUser] || {};
-
-      const filtered = state.stageFilter === 'ALL'
-        ? state.matches
-        : state.matches.filter(m => m.round.includes(state.stageFilter));
-
-      document.getElementById('matchCountLabel').textContent = `총 ${filtered.length}경기`;
-
-      if (!filtered.length) {
-        container.innerHTML = `<div class="match-card" style="padding:28px; text-align:center; color:var(--text-secondary);">해당 스테이지에 등록된 경기가 없습니다.</div>`;
-        return;
-      }
-
-      container.innerHTML = filtered.map(m => {
-        const picked = picks[m.id];
-        const finished = m.winner !== null;
-
-        const chip = finished
-          ? `<span class="status-chip chip-finished">경기 종료</span>`
-          : `<span class="status-chip chip-open">예측 마감 ${m.locksInMinutes}분 전</span>`;
-
-        let bottomLeft = `<span>승리 예측 시 <strong style="color:var(--gold-bright);">+${m.points} PTS</strong></span>`;
-        let bottomRight = `<span>${picked ? '예측 선택 완료' : '승리할 팀을 클릭하세요'}</span>`;
-
-        if (finished) {
-          if (!picked) {
-            bottomRight = `<span style="color:var(--text-muted);">미참여 (0 PTS)</span>`;
-          } else if (picked === m.winner) {
-            bottomRight = `<span style="color:var(--cyan-accent); font-weight:700;">✔ 예측 적중 (+${m.points} PTS)</span>`;
-          } else {
-            bottomRight = `<span style="color:var(--red-accent); font-weight:700;">✖ 예측 실패 (0 PTS)</span>`;
-          }
-        }
-
-        return `
-          <div class="match-card">
-            <div class="match-top">
-              <div class="match-round">
-                <span>${m.round}</span>
-                <span class="match-pts-tag">· ${m.points} PTS</span>
-              </div>
-              ${chip}
-            </div>
-
-            <div class="match-body">
-              <button class="team-slot ${picked === 'A' ? 'picked' : ''} ${m.winner === 'A' ? 'winner' : ''}"
-                onclick="pickTeam('${m.id}', 'A')" ${finished ? 'disabled' : ''}>
-                <div class="team-info">
-                  <div class="team-crest" style="background:${m.teamA.color}">${m.teamA.tag}</div>
-                  <div class="team-texts">
-                    <span class="team-code">${m.teamA.tag}</span>
-                    <span class="team-full">${m.teamA.name}</span>
-                  </div>
-                </div>
-                <div>
-                  ${m.winner === 'A' ? '<span class="win-indicator">승리</span>' : (picked === 'A' ? '<span class="pick-indicator">내 선택</span>' : '')}
-                </div>
-              </button>
-
-              <div class="vs-center">VS</div>
-
-              <button class="team-slot right ${picked === 'B' ? 'picked' : ''} ${m.winner === 'B' ? 'winner' : ''}"
-                onclick="pickTeam('${m.id}', 'B')" ${finished ? 'disabled' : ''}>
-                <div class="team-info">
-                  <div class="team-crest" style="background:${m.teamB.color}">${m.teamB.tag}</div>
-                  <div class="team-texts">
-                    <span class="team-code">${m.teamB.tag}</span>
-                    <span class="team-full">${m.teamB.name}</span>
-                  </div>
-                </div>
-                <div>
-                  ${m.winner === 'B' ? '<span class="win-indicator">승리</span>' : (picked === 'B' ? '<span class="pick-indicator">내 선택</span>' : '')}
-                </div>
-              </button>
-            </div>
-
-            <div class="match-bottom">
-              ${bottomLeft}
-              ${bottomRight}
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function renderLeaderboard() {
-      const standings = computeStandings();
-      const myIdx = standings.findIndex(s => s.user === state.currentUser);
-      const me = standings[myIdx];
-
-      document.getElementById('heroMyPoints').textContent = `${me ? me.points : 0} PTS`;
-      document.getElementById('heroMyRank').textContent = myIdx >= 0 ? `${myIdx + 1}위` : '-위';
-      const acc = me && me.settled > 0 ? Math.round((me.correct / me.settled) * 100) : 0;
-      document.getElementById('heroAccuracy').textContent = `${acc}%`;
-
-      document.getElementById('leaderboardList').innerHTML = standings.map((s, idx) => {
-        const rank = idx + 1;
-        const rankClass = rank <= 3 ? `rank-${rank}` : '';
-        const isMe = s.user === state.currentUser;
-
-        return `
-          <div class="lb-row ${isMe ? 'me' : ''}">
-            <div class="rank-num ${rankClass}">${rank}</div>
-            <div class="lb-user">
-              <strong>${s.user} ${isMe ? '(나)' : ''}</strong>
-              <small>${s.settled}경기 중 ${s.correct}경기 적중</small>
-            </div>
-            <div class="lb-score">${s.points} PTS</div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function renderAdminEditor() {
-      const list = document.getElementById('adminMatchEditorList');
-      list.innerHTML = state.matches.map(m => `
-        <div class="admin-card">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-            <strong style="color:#fff;">${m.teamA.name} (${m.teamA.tag}) vs ${m.teamB.name} (${m.teamB.tag})</strong>
-            <span class="status-chip ${m.winner ? 'chip-open' : 'chip-finished'}">
-              ${m.winner ? `결과 확정: ${m.winner === 'A' ? m.teamA.name : m.teamB.name} 승` : '결과 대기 중'}
-            </span>
-          </div>
-
-          <div class="admin-grid">
-            <div class="field">
-              <label>라운드 / 스테이지</label>
-              <input id="ed_round_${m.id}" value="${m.round}" />
-            </div>
-            <div class="field">
-              <label>블루 팀 이름</label>
-              <input id="ed_nameA_${m.id}" value="${m.teamA.name}" />
-            </div>
-            <div class="field">
-              <label>블루 팀 태그</label>
-              <input id="ed_tagA_${m.id}" maxlength="5" value="${m.teamA.tag}" />
-            </div>
-            <div class="field">
-              <label>블루 팀 컬러</label>
-              <input type="color" id="ed_colA_${m.id}" value="${m.teamA.color}" style="height:34px; padding:2px;" />
-            </div>
-            <div class="field">
-              <label>레드 팀 이름</label>
-              <input id="ed_nameB_${m.id}" value="${m.teamB.name}" />
-            </div>
-            <div class="field">
-              <label>레드 팀 태그</label>
-              <input id="ed_tagB_${m.id}" maxlength="5" value="${m.teamB.tag}" />
-            </div>
-            <div class="field">
-              <label>레드 팀 컬러</label>
-              <input type="color" id="ed_colB_${m.id}" value="${m.teamB.color}" style="height:34px; padding:2px;" />
-            </div>
-            <div class="field">
-              <label>배점 (PTS)</label>
-              <input type="number" id="ed_pts_${m.id}" value="${m.points}" min="10" step="10" />
-            </div>
-            <div class="field">
-              <label>마감 시간(분)</label>
-              <input type="number" id="ed_lock_${m.id}" value="${m.locksInMinutes}" min="1" />
-            </div>
-          </div>
-
-          <div class="admin-toolbar">
-            <button class="btn btn-gold" onclick="updateMatch('${m.id}')">수정 사항 저장</button>
-            <button class="btn btn-cyan" onclick="setWinner('${m.id}', 'A')">${m.teamA.tag} 승리 확정</button>
-            <button class="btn btn-cyan" onclick="setWinner('${m.id}', 'B')">${m.teamB.tag} 승리 확정</button>
-            <button class="btn btn-outline" onclick="setWinner('${m.id}', null)">결과 초기화</button>
-            <button class="btn btn-red" onclick="removeMatch('${m.id}')">매치 삭제</button>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function renderAll() {
-      renderNavigation();
-      renderMatches();
-      renderLeaderboard();
-      renderAdminEditor();
-    }
-
-    document.getElementById('userSelect').addEventListener('change', e => {
-      state.currentUser = e.target.value;
-      saveState();
-    });
-
-    renderAll();
-  </script>
+<header>
+<div class="nav">
+<div class="logo">6GN <span>BRAWL</span></div>
+<nav>
+<button class="navbtn active" data-tab="predictions">승부예측</button>
+<button class="navbtn" data-tab="leaderboard">리더보드</button>
+<button class="navbtn" data-tab="profile">내 기록</button>
+<button class="navbtn" id="adminOpen">관리자</button>
+</nav>
+</div>
+</header>
+
+<main class="wrap">
+
+<section class="hero">
+<div>
+<div class="eyebrow">BRAWL STARS • ESPORTS PREDICTION</div>
+<h1>승부를 예측하고<br><span style="color:var(--yellow)">최고의 픽커</span>가 되어보세요.</h1>
+<p>회원가입이나 로그인 없이 바로 참여하세요. 닉네임만 정하면 경기 예측을 시작할 수 있어요.</p>
+</div>
+<div class="pill">● FAN PREDICTION</div>
+</section>
+
+<section id="predictions" class="section active">
+<div class="layout">
+
+<div class="panel">
+<div class="panelhead">
+<h2>🔥 예측 가능한 경기</h2>
+<span class="muted" id="matchCount">3 MATCHES</span>
+</div>
+<div id="matches"></div>
+</div>
+
+<aside>
+<div class="panel">
+<div class="panelhead">
+<h2>🏆 TOP PICKERS</h2>
+<button class="secondary" data-goto="leaderboard">전체보기 →</button>
+</div>
+<div id="miniBoard"></div>
+</div>
+
+<div class="panel" style="margin-top:16px">
+<h2>📌 참여 방법</h2>
+<p class="muted" style="font-size:13px;line-height:1.7">
+① 로그인 없이 접속하세요.<br>
+② 원하는 닉네임만 정하세요.<br>
+③ 승리할 팀을 선택하고 예측을 확정하세요.
+</p>
+<div class="notice">이 사이트는 팬 참여용 가상 포인트 예측 데모입니다. 현금 베팅이나 환전 기능은 없습니다.</div>
+</div>
+</aside>
+
+</div>
+</section>
+
+<section id="leaderboard" class="section">
+<div class="panel">
+<div class="panelhead">
+<h2>🏆 전체 리더보드</h2>
+<span class="muted">누적 포인트 기준</span>
+</div>
+<div id="fullBoard"></div>
+</div>
+</section>
+
+<section id="profile" class="section">
+<div class="panel">
+<h2>👤 내 기록</h2>
+<p class="muted" style="font-size:13px">로그인이나 회원가입은 필요 없어요. 닉네임은 리더보드에 표시할 이름입니다.</p>
+<label class="muted" for="nickname">표시할 닉네임</label>
+<input class="field" id="nickname" maxlength="18" placeholder="닉네임 입력">
+<button class="submit" id="saveName">저장하기</button>
+
+<div class="stats">
+<div class="stat"><b id="myPoints">0</b><span>포인트</span></div>
+<div class="stat"><b id="myCorrect">0</b><span>정답</span></div>
+<div class="stat"><b id="myPicks">0</b><span>참여 예측</span></div>
+</div>
+
+<h3>내 예측</h3>
+<div id="myHistory" class="muted">아직 예측 기록이 없습니다.</div>
+</div>
+</section>
+
+<section id="admin" class="section">
+<div class="panel">
+<div class="panelhead">
+<h2>🛠 관리자 대시보드</h2>
+<button class="smallbtn warn" id="adminLogout">로그아웃</button>
+</div>
+
+<div class="notice">데모 관리자 화면입니다. 아래에서 경기 팀 이름과 경기 결과를 관리할 수 있습니다.</div>
+
+<div class="admin-grid">
+<div>
+<h3>새 경기 추가</h3>
+<label class="muted">팀 A</label>
+<input class="field" id="newA" placeholder="예: STMN">
+<label class="muted">팀 B</label>
+<input class="field" id="newB" placeholder="예: ZETA">
+<button class="submit" id="addMatch">경기 추가</button>
+</div>
+
+<div>
+<h3>관리 안내</h3>
+<p class="muted" style="font-size:13px;line-height:1.7">
+팀 이름을 수정하고, 경기 종료 후 승리 팀을 선택하면 정답자에게 포인트가 반영됩니다. 결과가 확정된 경기는 예측이 잠깁니다.
+</p>
+</div>
+</div>
+
+<h3 style="margin-top:26px">경기 관리</h3>
+<div id="adminMatches"></div>
+
+<h3 style="margin-top:26px">데모 데이터</h3>
+<button class="smallbtn warn" id="resetData">초기화</button>
+</div>
+</section>
+
+<div class="foot">6GN BRAWL · Fan-made prediction demo · Not affiliated with Supercell</div>
+</main>
+
+<div class="modalbg" id="adminModal">
+<div class="modal">
+<h2>관리자 로그인</h2>
+<p class="muted">관리자 코드 입력</p>
+<input class="field" id="adminCode" type="password" placeholder="관리자 코드">
+<button class="submit" id="adminLogin" style="width:100%">로그인</button>
+<button class="secondary" id="modalClose" style="width:100%;margin-top:8px">취소</button>
+<p class="muted" style="font-size:11px">초기 데모 코드: 2468</p>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const ADMIN_CODE="2468"; // 데모 전용: 실제 서비스에서는 서버 인증을 사용하세요.
+
+const seed=[
+{id:1,a:"CRAZY RACOON",b:"ZETA DIVISION",emojiA:"🦝",emojiB:"⚡",status:"open",winner:null},
+{id:2,a:"STMN",b:"REJECT",emojiA:"🔥",emojiB:"🛡️",status:"open",winner:null},
+{id:3,a:"TOTEM",b:"NAVI",emojiA:"🌋",emojiB:"🚀",status:"open",winner:null}
+];
+
+let data=JSON.parse(localStorage.getItem("clashPickData")||"null")||{
+matches:seed,
+picks:{},
+submitted:{},
+users:{},
+name:"Player"
+};
+
+data.submitted=data.submitted||{};
+let isAdmin=false;
+
+const save=()=>localStorage.setItem("clashPickData",JSON.stringify(data));
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
+}[c]));
+
+const toast=s=>{
+let t=document.getElementById("toast");
+t.textContent=s;
+t.style.display="block";
+setTimeout(()=>t.style.display="none",2200);
+};
+
+function me(){
+let n=data.name||"Player";
+if(!data.users[n])data.users[n]={points:0,correct:0,picks:0};
+return data.users[n];
+}
+
+function userBoard(){
+return Object.entries(data.users)
+.map(([name,u])=>({name,...u}))
+.sort((a,b)=>b.points-a.points||b.correct-a.correct);
+}
+
+function renderMatches(){
+let html="";
+
+data.matches.forEach(m=>{
+let pick=data.picks[data.name+"_"+m.id];
+let locked=!!data.submitted[data.name+"_"+m.id];
+
+html+=`
+<article class="match">
+<div class="matchtop">
+<b>경기 #${m.id}</b>
+<span class="tag ${m.status==="done"?"done":""}">
+${m.status==="done"?"결과 확정":"예측 진행 중"}
+</span>
+</div>
+
+<div class="teams">
+<button class="team ${pick===m.a?"selected":""}"
+${m.status==="done"||locked?"disabled":""}
+onclick="choose(${m.id},'a')">
+<span class="em">${m.emojiA||"⭐"}</span>
+<strong>${esc(m.a)}</strong>
+<small>${pick===m.a?"선택됨":"승리 예측"}</small>
+</button>
+
+<button class="team ${pick===m.b?"selected":""}"
+${m.status==="done"||locked?"disabled":""}
+onclick="choose(${m.id},'b')">
+<span class="em">${m.emojiB||"⭐"}</span>
+<strong>${esc(m.b)}</strong>
+<small>${pick===m.b?"선택됨":"승리 예측"}</small>
+</button>
+</div>
+
+<div class="matchfoot">
+<span class="muted" style="font-size:12px">
+${m.status==="done"?"승리 팀: "+esc(m.winner):"정답 시 +100 P"}
+</span>
+<button class="submit"
+onclick="submitPick(${m.id})"
+${m.status==="done"||!pick||locked?"disabled":""}>
+${locked?"예측 완료":"예측 확정"}
+</button>
+</div>
+</article>`;
+});
+
+document.getElementById("matches").innerHTML=html||'<div class="empty">등록된 경기가 없습니다.</div>';
+document.getElementById("matchCount").textContent=data.matches.length+" MATCHES";
+}
+
+window.choose=(id,side)=>{
+let m=data.matches.find(x=>x.id===id);
+if(!m||m.status==="done"||data.submitted[data.name+"_"+id])return;
+data.picks[data.name+"_"+id]=side==="a"?m.a:m.b;
+save();
+render();
+};
+
+window.submitPick=id=>{
+let key=data.name+"_"+id;
+let pick=data.picks[key];
+
+if(!pick)return;
+
+let m=data.matches.find(x=>x.id===id);
+if(m.status==="done")return;
+if(data.submitted[key])return toast("이미 확정한 예측입니다.");
+
+data.submitted[key]=true;
+let u=me();
+u.picks++;
+
+save();
+toast("예측이 확정됐어요!");
+render();
+};
+
+function renderBoard(){
+let b=userBoard();
+
+let rows=b.map((u,i)=>`
+<div class="leaderrow">
+<div class="rank">${i+1}</div>
+<div style="display:flex;align-items:center;gap:9px">
+<div class="avatar">${esc(u.name.slice(0,1).toUpperCase())}</div>
+<div>
+<b>${esc(u.name)}</b>
+${u.name===data.name?'<div class="you">내 계정</div>':""}
+</div>
+</div>
+<div class="score">${u.points} P</div>
+</div>`).join("");
+
+document.getElementById("miniBoard").innerHTML=
+rows.split("</div>").slice(0,5).join("</div>")+
+(b.length?"":"<div class='empty'>아직 등록된 유저가 없습니다.</div>");
+
+document.getElementById("fullBoard").innerHTML=
+rows||'<div class="empty">아직 순위가 없습니다. 첫 예측을 해보세요!</div>';
+}
+
+function renderProfile(){
+let u=me();
+
+document.getElementById("nickname").value=data.name;
+document.getElementById("myPoints").textContent=u.points;
+document.getElementById("myCorrect").textContent=u.correct;
+document.getElementById("myPicks").textContent=u.picks;
+
+let h=data.matches.map(m=>{
+let p=data.picks[data.name+"_"+m.id];
+
+return p?`
+<div class="leaderrow">
+<div>🎯</div>
+<div>
+<b>${esc(m.a)} vs ${esc(m.b)}</b>
+<div class="muted" style="font-size:12px">내 선택: ${esc(p)}</div>
+</div>
+<div>${m.status==="done"?(p===m.winner?"+100 P":"0 P"):"대기 중"}</div>
+</div>`:"";
+}).join("");
+
+document.getElementById("myHistory").innerHTML=
+h||"아직 예측 기록이 없습니다.";
+}
+
+function renderAdmin(){
+document.getElementById("adminMatches").innerHTML=
+data.matches.map(m=>`
+<div class="adminmatch">
+<b>#${m.id}</b>
+<span class="tag ${m.status==="done"?"done":""}">
+${m.status==="done"?"결과 확정":"진행 중"}
+</span>
+
+<div class="admin-grid">
+<div>
+<label class="muted">팀 A</label>
+<input class="field" id="a${m.id}" value="${esc(m.a)}">
+
+<label class="muted">팀 B</label>
+<input class="field" id="b${m.id}" value="${esc(m.b)}">
+
+<button class="smallbtn" onclick="rename(${m.id})">팀 이름 저장</button>
+</div>
+
+<div>
+<label class="muted">경기 결과</label>
+<p>
+<button class="smallbtn good" onclick="result(${m.id},'a')">${esc(m.a)} 승리</button>
+<button class="smallbtn good" onclick="result(${m.id},'b')">${esc(m.b)} 승리</button>
+</p>
+<button class="smallbtn warn" onclick="reopen(${m.id})">결과 취소 / 재오픈</button>
+</div>
+</div>
+</div>`).join("")||'<div class="empty">경기가 없습니다.</div>';
+}
+
+window.rename=id=>{
+let m=data.matches.find(x=>x.id===id);
+let a=document.getElementById("a"+id).value.trim();
+let b=document.getElementById("b"+id).value.trim();
+
+if(!a||!b)return toast("팀 이름을 입력하세요.");
+
+m.a=a;
+m.b=b;
+
+save();
+render();
+toast("팀 이름을 저장했어요.");
+};
+
+window.result=(id,side)=>{
+let m=data.matches.find(x=>x.id===id);
+
+if(m.status==="done")return toast("이미 결과가 확정된 경기입니다.");
+
+m.winner=side==="a"?m.a:m.b;
+m.status="done";
+
+Object.entries(data.picks).forEach(([key,p])=>{
+if(key.endsWith("_"+id)&&p===m.winner&&data.submitted[key]){
+let name=key.slice(0,-("_"+id).length);
+
+if(!m.awarded)m.awarded=[];
+
+if(!m.awarded.includes(name)){
+if(!data.users[name])data.users[name]={points:0,correct:0,picks:0};
+data.users[name].points+=100;
+data.users[name].correct++;
+m.awarded.push(name);
+}
+}
+});
+
+save();
+render();
+toast("결과를 확정하고 점수를 반영했어요.");
+};
+
+window.reopen=id=>{
+let m=data.matches.find(x=>x.id===id);
+
+if(m.status==="done"&&m.awarded){
+m.awarded.forEach(n=>{
+if(data.users[n]){
+data.users[n].points=Math.max(0,data.users[n].points-100);
+data.users[n].correct=Math.max(0,data.users[n].correct-1);
+}
+});
+}
+
+m.status="open";
+m.winner=null;
+m.awarded=[];
+
+save();
+render();
+toast("경기를 다시 열었어요.");
+};
+
+function render(){
+renderMatches();
+renderBoard();
+renderProfile();
+if(isAdmin)renderAdmin();
+}
+
+document.querySelectorAll("[data-tab]").forEach(b=>
+b.addEventListener("click",()=>showTab(b.dataset.tab))
+);
+
+document.querySelectorAll("[data-goto]").forEach(b=>
+b.addEventListener("click",()=>showTab(b.dataset.goto))
+);
+
+function showTab(id){
+if(id==="admin"&&!isAdmin)return;
+
+document.querySelectorAll(".section").forEach(s=>
+s.classList.toggle("active",s.id===id)
+);
+
+document.querySelectorAll(".navbtn").forEach(b=>
+b.classList.toggle("active",b.dataset.tab===id)
+);
+}
+
+document.getElementById("adminOpen").onclick=()=>{
+if(isAdmin)showTab("admin");
+else document.getElementById("adminModal").classList.add("show");
+};
+
+document.getElementById("modalClose").onclick=()=>{
+document.getElementById("adminModal").classList.remove("show");
+};
+
+document.getElementById("adminLogin").onclick=()=>{
+if(document.getElementById("adminCode").value===ADMIN_CODE){
+isAdmin=true;
+document.getElementById("adminModal").classList.remove("show");
+document.getElementById("adminCode").value="";
+renderAdmin();
+showTab("admin");
+}else{
+toast("관리자 코드가 올바르지 않습니다.");
+}
+};
+
+document.getElementById("adminLogout").onclick=()=>{
+isAdmin=false;
+showTab("predictions");
+toast("로그아웃했습니다.");
+};
+
+document.getElementById("saveName").onclick=()=>{
+let n=document.getElementById("nickname").value.trim();
+
+if(!n)return toast("닉네임을 입력하세요.");
+if(n!==data.name&&data.users[n])return toast("이미 사용 중인 닉네임입니다.");
+
+let old=data.name;
+
+data.users[n]=data.users[old]||{points:0,correct:0,picks:0};
+
+if(old!==n)delete data.users[old];
+
+Object.keys(data.picks).forEach(k=>{
+if(k.startsWith(old+"_")){
+data.picks[n+k.slice(old.length)]=data.picks[k];
+delete data.picks[k];
+
+if(data.submitted[k]){
+data.submitted[n+k.slice(old.length)]=true;
+delete data.submitted[k];
+}
+}
+});
+
+data.name=n;
+
+save();
+render();
+toast("닉네임을 저장했어요.");
+};
+
+document.getElementById("addMatch").onclick=()=>{
+let a=document.getElementById("newA").value.trim();
+let b=document.getElementById("newB").value.trim();
+
+if(!a||!b)return toast("두 팀 이름을 입력하세요.");
+
+data.matches.push({
+id:Math.max(0,...data.matches.map(m=>m.id))+1,
+a,
+b,
+emojiA:"⭐",
+emojiB:"⭐",
+status:"open",
+winner:null
+});
+
+document.getElementById("newA").value="";
+document.getElementById("newB").value="";
+
+save();
+render();
+toast("새 경기를 추가했어요.");
+};
+
+document.getElementById("resetData").onclick=()=>{
+if(confirm("모든 데모 데이터와 예측 기록을 초기화할까요?")){
+data={
+matches:seed.map(x=>({...x})),
+picks:{},
+submitted:{},
+users:{},
+name:"Player"
+};
+
+save();
+render();
+toast("초기화했습니다.");
+}
+};
+
+render();
+</script>
 </body>
 </html>
