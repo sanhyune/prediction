@@ -621,19 +621,51 @@ const memberList = document.getElementById("memberList");
 let currentProfileId = null;
 
 async function connectAccount() {
+  // 브라우저마다 별도의 익명 세션을 만들고, 해당 세션의 프로필을 확인합니다.
   let { data: { session }, error } = await supabase.auth.getSession();
   if (error) throw error;
+
   if (!session) {
     const result = await supabase.auth.signInAnonymously();
     if (result.error) throw result.error;
     session = result.data.session;
   }
-  const { data: profile, error: profileError } = await supabase
-    .from("profiles").select("id, nickname").eq("id", session.user.id).single();
-  if (profileError) throw profileError;
-  return profile;
-}
 
+  if (!session?.user?.id) {
+    throw new Error("익명 계정을 만들지 못했습니다. Supabase 익명 로그인을 확인해 주세요.");
+  }
+
+  // 프로필이 이미 있으면 그대로 사용합니다.
+  const { data: existingProfile, error: selectError } = await supabase
+    .from("profiles")
+    .select("id, nickname")
+    .eq("id", session.user.id)
+    .maybeSingle();
+
+  if (selectError) throw selectError;
+  if (existingProfile) return existingProfile;
+
+  // 새 방문자에게 프로필이 없으면 본인 계정 ID로 기본 프로필을 생성합니다.
+  const defaultNickname = "Player-" + session.user.id.replace(/-/g, "").slice(0, 8);
+  const { data: createdProfile, error: insertError } = await supabase
+    .from("profiles")
+    .insert({ id: session.user.id, nickname: defaultNickname })
+    .select("id, nickname")
+    .single();
+
+  if (!insertError && createdProfile) return createdProfile;
+
+  // DB 트리거가 동시에 프로필을 만든 경우를 포함해 한 번 더 조회합니다.
+  const { data: retryProfile, error: retryError } = await supabase
+    .from("profiles")
+    .select("id, nickname")
+    .eq("id", session.user.id)
+    .maybeSingle();
+
+  if (!retryError && retryProfile) return retryProfile;
+
+  throw insertError || retryError || new Error("프로필을 생성하지 못했습니다.");
+}
 async function loadPublicProfiles() {
   const { data, error } = await supabase.from("profiles")
     .select("id, nickname").order("nickname", { ascending: true });
