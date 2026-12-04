@@ -154,6 +154,22 @@ button{font:inherit;cursor:pointer;border:0}
   <strong id="profileNickname">불러오는 중...</strong>
 </div>
 
+<div style="border-top:1px solid var(--line);padding-top:16px;margin-top:14px">
+  <h3 style="margin:0 0 8px">닉네임 설정</h3>
+  <p class="muted" style="font-size:12px;margin:0 0 8px">닉네임은 모든 참여자에게 표시됩니다.</p>
+  <input class="field" id="nicknameInput" maxlength="18" placeholder="새 닉네임">
+  <button class="submit" id="nicknameSave">닉네임 저장</button>
+  <span class="muted" id="nicknameMessage" style="font-size:12px;margin-left:8px" aria-live="polite"></span>
+</div>
+
+<div style="border-top:1px solid var(--line);padding-top:16px;margin-top:18px">
+  <div class="panelhead" style="margin-bottom:8px">
+    <h3 style="margin:0">👥 실시간 참여자</h3>
+    <span class="muted" id="memberCount">불러오는 중...</span>
+  </div>
+  <div id="memberList"></div>
+</div>
+
 <div class="stats">
 <div class="stat"><b id="myPoints">0</b><span>포인트</span></div>
 <div class="stat"><b id="myCorrect">0</b><span>정답</span></div>
@@ -261,7 +277,11 @@ return data.users[n];
 
 function userBoard(){
 return Object.entries(data.users)
-.map(([name,u])=>({name,...u}))
+.map(([name,u])=>({
+  name: name===data.name && window.currentProfileNickname ? window.currentProfileNickname : name,
+  isMe: name===data.name,
+  ...u
+}))
 .sort((a,b)=>b.points-a.points||b.correct-a.correct);
 }
 
@@ -353,7 +373,7 @@ let rows=b.map((u,i)=>`
 <div class="avatar">${esc(u.name.slice(0,1).toUpperCase())}</div>
 <div>
 <b>${esc(u.name)}</b>
-${u.name===data.name?'<div class="you">내 계정</div>':""}
+${u.isMe?'<div class="you">내 계정</div>':""}
 </div>
 </div>
 <div class="score">${u.points} P</div>
@@ -587,9 +607,9 @@ render();
 </script>
 
 <script type="module">
-import { createClient } from
-  "https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm";
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm";
 
+<<<<<<< Updated upstream
 const SUPABASE_URL = 'https://mqpkuibnqsejakqevjfg.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_LdpK1-dbc1Em9fvxSselCw_3NZ3OJij';
 
@@ -699,20 +719,35 @@ nicknameBox.append(
 );
 
 document.body.appendChild(nicknameBox);
+=======
+const SUPABASE_URL = "https://mqpkuibnqsejakqevjfg.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_LdpK1-dbc1Em9fvxSselCw_3NZ3OJij";
+const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+>>>>>>> Stashed changes
 
+const nicknameInput = document.getElementById("nicknameInput");
+const nicknameSave = document.getElementById("nicknameSave");
+const nicknameMessage = document.getElementById("nicknameMessage");
+const memberCount = document.getElementById("memberCount");
+const memberList = document.getElementById("memberList");
+let currentProfileId = null;
 
 
 async function connectAccount() {
+<<<<<<< Updated upstream
   let { data: { session }, error } =
     await supabase.auth.getSession();
 
+=======
+  let { data: { session }, error } = await supabase.auth.getSession();
+>>>>>>> Stashed changes
   if (error) throw error;
-
   if (!session) {
     const result = await supabase.auth.signInAnonymously();
     if (result.error) throw result.error;
     session = result.data.session;
   }
+<<<<<<< Updated upstream
 
   const user = session.user;
 
@@ -723,12 +758,16 @@ async function connectAccount() {
       .eq("id", user.id)
       .single();
 
+=======
+  const { data: profile, error: profileError } = await supabase
+    .from("profiles").select("id, nickname").eq("id", session.user.id).single();
+>>>>>>> Stashed changes
   if (profileError) throw profileError;
-
   return profile;
 }
 
 async function loadPublicProfiles() {
+<<<<<<< Updated upstream
   const { data, error } = await supabase
     .from("profiles")
     .select("id, nickname")
@@ -753,10 +792,32 @@ async function loadPublicProfiles() {
       border-radius:8px;
     `;
 
+=======
+  const { data, error } = await supabase.from("profiles")
+    .select("id, nickname").order("nickname", { ascending: true });
+  if (error) throw error;
+  memberCount.textContent = `전체 ${data.length}명`;
+  memberList.replaceChildren();
+  if (!data.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = "아직 참여자가 없습니다.";
+    memberList.appendChild(empty);
+    return;
+  }
+  data.forEach(profile => {
+    const row = document.createElement("div");
+    row.className = "leaderrow";
+    row.style.gridTemplateColumns = "1fr";
+    const name = document.createElement("strong");
+    name.textContent = profile.nickname + (profile.id === currentProfileId ? " (나)" : "");
+    row.appendChild(name);
+>>>>>>> Stashed changes
     memberList.appendChild(row);
   });
 }
 
+<<<<<<< Updated upstream
 connectAccount()
   .then(async profile => {
     window.currentProfileId = profile.id;
@@ -789,6 +850,63 @@ connectAccount()
     console.error("연결 오류:", error.message);
   });
 
+=======
+nicknameSave.addEventListener("click", async () => {
+  const nickname = nicknameInput.value.trim();
+  if (!nickname || nickname.length > 18) {
+    nicknameMessage.textContent = "닉네임은 1~18자로 입력해 주세요.";
+    return;
+  }
+  nicknameSave.disabled = true;
+  nicknameMessage.textContent = "저장 중...";
+  try {
+    const { data: { user }, error: userError } = await supabase.auth.getUser();
+    if (userError || !user) throw new Error("로그인 정보를 확인할 수 없습니다.");
+    const { data, error } = await supabase.from("profiles")
+      .update({ nickname }).eq("id", user.id).select("nickname").maybeSingle();
+    if (error) throw error;
+    if (!data) throw new Error("프로필을 찾을 수 없습니다.");
+    window.currentProfileNickname = data.nickname;
+    document.getElementById("profileNickname").textContent = data.nickname;
+    nicknameInput.value = data.nickname;
+    nicknameMessage.textContent = "저장 완료!";
+    render();
+    await loadPublicProfiles();
+  } catch (error) {
+    nicknameMessage.textContent = "저장 실패: " + error.message;
+  } finally {
+    nicknameSave.disabled = false;
+  }
+});
+
+connectAccount().then(async profile => {
+  currentProfileId = profile.id;
+  window.currentProfileNickname = profile.nickname;
+  nicknameInput.value = profile.nickname;
+  document.getElementById("profileNickname").textContent = profile.nickname;
+  render();
+  await loadPublicProfiles();
+
+  supabase.channel("live-profile-list")
+    .on("postgres_changes", {
+      event: "*", schema: "public", table: "profiles"
+    }, async payload => {
+      if (payload.new && payload.new.id === currentProfileId && payload.new.nickname) {
+        window.currentProfileNickname = payload.new.nickname;
+        document.getElementById("profileNickname").textContent = payload.new.nickname;
+        nicknameInput.value = payload.new.nickname;
+        render();
+      }
+      try { await loadPublicProfiles(); }
+      catch (error) { console.error("참여자 목록 갱신 오류:", error.message); }
+    }).subscribe();
+  console.log("실시간 닉네임 연결 성공!");
+}).catch(error => {
+  memberCount.textContent = "연결 실패";
+  nicknameMessage.textContent = "프로필 연결에 실패했습니다.";
+  console.error("연결 오류:", error.message);
+});
+>>>>>>> Stashed changes
 </script>
 </body>
 </html>
