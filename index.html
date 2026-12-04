@@ -615,7 +615,7 @@ const nicknameTitle = document.createElement("h3");
 nicknameTitle.textContent = "6GN BRAWL 닉네임 설정";
 
 const nicknameInput = document.createElement("input");
-nicknameInput.value = "산현";
+nicknameInput.value = "";
 nicknameInput.maxLength = 18;
 nicknameInput.placeholder = "새 닉네임";
 nicknameInput.style.cssText = `
@@ -636,6 +636,17 @@ nicknameButton.style.cssText = `
 `;
 
 const nicknameMessage = document.createElement("p");
+const memberTitle = document.createElement("h3");
+memberTitle.textContent = "👥 실시간 참여자";
+
+const memberList = document.createElement("div");
+memberList.style.cssText = `
+  margin-top:12px;
+  text-align:left;
+`;
+
+const memberCount = document.createElement("p");
+memberCount.textContent = "참여자 불러오는 중...";
 
 nicknameButton.onclick = async () => {
   const nickname = nicknameInput.value.trim();
@@ -681,14 +692,17 @@ nicknameBox.append(
   nicknameTitle,
   nicknameInput,
   nicknameButton,
-  nicknameMessage
+  nicknameMessage,
+  memberTitle,
+  memberCount,
+  memberList
 );
 
 document.body.appendChild(nicknameBox);
 
 
+
 async function connectAccount() {
-  // 익명 계정 생성 또는 기존 세션 복원
   let { data: { session }, error } =
     await supabase.auth.getSession();
 
@@ -702,7 +716,6 @@ async function connectAccount() {
 
   const user = session.user;
 
-  // 내 프로필 가져오기
   const { data: profile, error: profileError } =
     await supabase
       .from("profiles")
@@ -715,36 +728,67 @@ async function connectAccount() {
   return profile;
 }
 
-async function saveNickname(nickname) {
-  const { data: { user } } =
-    await supabase.auth.getUser();
-
-  if (!user) throw new Error("계정 연결이 필요합니다.");
-
-  const { error } = await supabase
+async function loadPublicProfiles() {
+  const { data, error } = await supabase
     .from("profiles")
-    .update({ nickname })
-    .eq("id", user.id);
+    .select("id, nickname")
+    .order("nickname", { ascending: true });
 
   if (error) throw error;
 
-  return true;
+  memberCount.textContent = `전체 참여자 ${data.length}명`;
+  memberList.replaceChildren();
+
+  data.forEach(profile => {
+    const row = document.createElement("div");
+
+    row.textContent =
+      profile.nickname +
+      (profile.id === window.currentProfileId ? " (나)" : "");
+
+    row.style.cssText = `
+      padding:10px;
+      margin:5px 0;
+      background:#30343b;
+      border-radius:8px;
+    `;
+
+    memberList.appendChild(row);
+  });
 }
 
 connectAccount()
-  .then(profile => {
+  .then(async profile => {
+    window.currentProfileId = profile.id;
+    nicknameInput.value = profile.nickname;
+
     document.getElementById("profileNickname").textContent =
       profile.nickname;
 
-    console.log("Supabase 연결 성공!");
+    await loadPublicProfiles();
+
+    supabase
+      .channel("live-profile-list")
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "profiles"
+        },
+        () => {
+          loadPublicProfiles().catch(console.error);
+        }
+      )
+      .subscribe();
+
+    console.log("실시간 닉네임 연결 성공!");
   })
   .catch(error => {
-    document.getElementById("profileNickname").textContent =
-      "닉네임을 불러오지 못했습니다.";
-
+    memberCount.textContent = "닉네임 목록을 불러오지 못했습니다.";
     console.error("연결 오류:", error.message);
   });
-</script>
 
+</script>
 </body>
 </html>
